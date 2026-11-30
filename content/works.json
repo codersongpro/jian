@@ -2064,6 +2064,74 @@
         "evidence_level": "실제 파일 육안 확인",
         "authorship_note": "보호자가 수신함에 올린 사진. 메모 없음, 제목은 보호자가 대화로 확인(일월오봉도), 소개는 사진 분석으로 작성"
       }
+    },
+    {
+      "id": "hando-story",
+      "title": "한돌이의 이야기",
+      "title_en": "Hando's Story",
+      "category": "미술",
+      "year": 2026,
+      "description": "쓰레기를 함부로 버리던 한돌이가 10년 뒤 쓰레기에 둘러싸이고 지구 「환경이」의 말을 듣고 깨닫는 이야기를 검은 선으로 그리고 색연필로 칠한 네 컷 만화.",
+      "description_en": "A four-panel comic, outlined in black and colored in with colored pencil, about Hando, who carelessly throws away trash, finds himself surrounded by it ten years later, and learns his lesson from Hwangyeong-i, the Earth.",
+      "content_file": "hando-story.md",
+      "is_public": true,
+      "featured_order": null,
+      "motion_enabled": true,
+      "youtube_id": null,
+      "thumbnail_url": "/works/thumbnails/hando-story.webp",
+      "pages": [
+        {
+          "url": "/works/hando-story/page-01.jpg",
+          "caption": "네 컷 만화 전체"
+        }
+      ],
+      "provenance": {
+        "category": "미술",
+        "date": "2026-11-30",
+        "date_basis": "사진 촬영일(EXIF). 실제 완성일과 다를 수 있음",
+        "creator_display": "Jian",
+        "evidence_level": "실제 파일 육안 확인",
+        "authorship_note": "보호자가 수신함에 올린 사진. 메모 없음, 제목은 사진 속 지안이 쓴 제목, 소개는 사진 분석으로 작성",
+        "photo_taken": "2026-11-30 20:46",
+        "photo_place": "충청북도 청주시",
+        "photo_place_en": "Cheongju-si, Chungcheongbuk-do"
+      }
+    },
+    {
+      "id": "mealworm-diary",
+      "title": "곤충 음식 시식회",
+      "title_en": "Insect Food Tasting",
+      "category": "과학",
+      "year": 2026,
+      "description": "곤충 음식 시식회에서 배운 밀웜의 사는 환경·먹이·탈피·잠 습관을 정리하고, 탈피 과정 그림과 실제 허물을 붙인 세 쪽 일기.",
+      "description_en": "A three-page diary on mealworms after an insect food tasting, covering their habitat, food, molting and sleep, with drawings of the molting process and real shed skins taped in.",
+      "content_file": "mealworm-diary.md",
+      "is_public": true,
+      "featured_order": null,
+      "motion_enabled": true,
+      "youtube_id": null,
+      "thumbnail_url": "/works/thumbnails/mealworm-diary.webp",
+      "pages": [
+        {
+          "url": "/works/mealworm-diary/page-01.jpg",
+          "caption": "1~2쪽: 밀웜의 집·먹이·탈피, 탈피 과정 그림과 붙인 허물"
+        },
+        {
+          "url": "/works/mealworm-diary/page-02.jpg",
+          "caption": "3쪽: 밀웜은 야행성"
+        }
+      ],
+      "provenance": {
+        "category": "과학",
+        "date": "2026-11-22",
+        "date_basis": "사진 촬영일(EXIF). 실제 완성일과 다를 수 있음",
+        "creator_display": "Jian",
+        "evidence_level": "실제 파일 육안 확인",
+        "authorship_note": "보호자가 수신함에 올린 사진. 메모 없음, 제목은 사진 속 지안이 쓴 제목, 소개는 사진 분석으로 작성",
+        "photo_taken": "2026-11-22 13:15",
+        "photo_place": "충청북도 청주시",
+        "photo_place_en": "Cheongju-si, Chungcheongbuk-do"
+      }
     }
   ]
 }
