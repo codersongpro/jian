@@ -1,9 +1,17 @@
 /**
- * 지안 작품 수신함 큰 사진 자동 줄이기 (Google Apps Script)
+ * 지안 작품 수신함 도우미 (Google Apps Script)
  *
+ * 1) 큰 사진 자동 줄이기
  * Claude가 쓰는 Drive 커넥터는 약 5MB가 넘는 파일을 받지 못합니다.
  * 이 스크립트를 보호자 구글 계정에서 5분마다 가볍게 확인해, 큰 사진이 있고 업로드가 끝났으면(마지막 업로드 뒤 5분)
  * 긴 변 2048px JPEG로 줄인 사본으로 바꿉니다. 웹앱 주소를 열면 기다리지 않고 바로 줄입니다.
+ *
+ * 2) 반영한 사진 「반영 완료」로 옮기기
+ * Drive 커넥터는 자기가 만들지 않은 파일을 옮길 수 없습니다(2026-11 무렵부터).
+ * 그래서 Claude는 반영이 끝나면 수신함에 「반영 목록 …」 텍스트 파일(한 줄에 파일·폴더 id 하나)을 만들고,
+ * 이 스크립트가 5분마다 그 목록을 읽어 해당 파일을 「반영 완료」로 옮긴 뒤 목록 파일도 함께 옮깁니다.
+ * - 스크립트 주인 계정이 만든 목록만 읽습니다(가족이 만든 같은 이름 파일은 무시).
+ * - 수신함 안(「반영 완료」「원본 보관」 제외)에 있는 항목만 옮깁니다. 다른 곳의 파일 id가 적혀 있어도 건드리지 않습니다.
  *
  * - 사본은 원본과 같은 폴더·같은 이름(확장자만 .jpg)으로 만듭니다. 폴더 이름·파일 이름 메모가 그대로 유지됩니다.
  * - 줄이면 사진 속 촬영 정보(EXIF)가 사라지므로, 촬영 시각·좌표·원래 업로드 시각을
@@ -20,9 +28,13 @@ const LIMIT_BYTES = 4.5 * 1024 * 1024; // 이보다 크면 줄임 (커넥터 한
 const TARGET_PX = 2048; // 줄인 사진의 긴 변
 const MARK = 'jian-resize v1 '; // 사본 설명 앞머리. Claude가 이 표시로 사본을 알아봅니다.
 const SETTLE_MS = 5 * 60 * 1000; // 마지막 업로드 뒤 이만큼 새 파일이 없으면 업로드가 끝난 것으로 봄
+const DONE_NAME = '반영 완료';
+const LIST_PREFIX = '반영 목록'; // Claude가 만드는 이동 목록 파일 이름 앞머리
+const ID_RE = /^[A-Za-z0-9_-]{20,}$/; // 드라이브 파일·폴더 id 모양
 
-/** 5분마다 실행: 큰 사진이 없거나 아직 올리는 중이면 바로 끝내고, 업로드가 끝났으면 줄인다. */
+/** 5분마다 실행: 반영 목록이 있으면 옮기고, 큰 사진이 없거나 아직 올리는 중이면 바로 끝내고, 업로드가 끝났으면 줄인다. */
 function checkInbox() {
+  moveReflected();
   let large = 0;
   let newest = 0;
   forEachFile_(DriveApp.getFolderById(INBOX_ID), (file) => {
@@ -46,12 +58,84 @@ function resizeLargePhotos() {
   }
 }
 
+/** 수신함의 「반영 목록」 파일을 읽어 적힌 항목을 「반영 완료」로 옮긴다. 편집기에서 직접 실행해도 된다. */
+function moveReflected() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(1000)) return '다른 실행이 진행 중입니다. 잠시 뒤 다시 시도해 주세요.';
+  try {
+    return moveAll_();
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function moveAll_() {
+  const inbox = DriveApp.getFolderById(INBOX_ID);
+  const done = doneFolder_(inbox);
+  const me = Session.getEffectiveUser().getEmail();
+  const lines = [];
+  const lists = inbox.getFiles();
+  while (lists.hasNext()) {
+    const list = lists.next();
+    if (list.getName().indexOf(LIST_PREFIX) !== 0) continue;
+    if (list.getMimeType() !== 'text/plain') continue;
+    if (!list.getOwner() || list.getOwner().getEmail() !== me) continue; // 주인 계정이 만든 목록만
+    let moved = 0;
+    const skipped = [];
+    list.getBlob().getDataAsString().split(/\r?\n/).forEach((raw) => {
+      const id = raw.replace(/#.*/, '').trim(); // # 뒤는 메모
+      if (!id) return;
+      if (!ID_RE.test(id)) return skipped.push(`${id}(id 모양 아님)`);
+      const item = getItem_(id);
+      if (!item) return skipped.push(`${id}(찾을 수 없음)`);
+      if (!isInInbox_(item)) return skipped.push(`${id}(수신함 밖이거나 이미 옮김)`);
+      item.moveTo(done);
+      moved++;
+    });
+    list.setDescription(`옮김 ${moved}개` + (skipped.length ? `, 건너뜀: ${skipped.join(', ')}` : ''));
+    list.moveTo(done); // 처리한 목록은 기록으로 「반영 완료」에 보관
+    lines.push(`${list.getName()}: 옮김 ${moved}개` + (skipped.length ? `, 건너뜀 ${skipped.length}개` : ''));
+  }
+  const message = lines.length ? lines.join('\n') : '옮길 반영 목록 없음';
+  if (lines.length) console.log(message);
+  return message;
+}
+
+/** id로 파일, 없으면 폴더를 찾는다. 없거나 권한이 없으면 null */
+function getItem_(id) {
+  try { return DriveApp.getFileById(id); } catch (e) { /* 폴더일 수 있음 */ }
+  try { return DriveApp.getFolderById(id); } catch (e) { return null; }
+}
+
+/** 수신함 바로 아래나 하위 폴더 안에 있는지(「반영 완료」「원본 보관」 안은 제외) */
+function isInInbox_(item) {
+  let level = [item];
+  for (let depth = 0; depth < 5 && level.length; depth++) {
+    const next = [];
+    for (const node of level) {
+      const parents = node.getParents();
+      while (parents.hasNext()) {
+        const p = parents.next();
+        if (p.getId() === INBOX_ID) return true;
+        if (SKIP_FOLDERS.indexOf(p.getName()) === -1) next.push(p);
+      }
+    }
+    level = next;
+  }
+  return false;
+}
+
+function doneFolder_(inbox) {
+  const found = inbox.getFoldersByName(DONE_NAME);
+  return found.hasNext() ? found.next() : inbox.createFolder(DONE_NAME);
+}
+
 /** 웹앱 주소를 열면 바로 실행하고 결과를 보여 줍니다 (요청할 때 실행). */
 function doGet() {
-  const message = resizeLargePhotos();
+  const message = moveReflected() + '\n\n' + resizeLargePhotos();
   const html = '<meta name="viewport" content="width=device-width, initial-scale=1">' +
     '<div style="font:16px/1.6 sans-serif;padding:24px;white-space:pre-line">' +
-    '<b>지안 수신함 사진 줄이기</b>\n' + escapeHtml_(message) + '</div>';
+    '<b>지안 수신함 도우미</b>\n' + escapeHtml_(message) + '</div>';
   return HtmlService.createHtmlOutput(html).setTitle('수신함 사진 줄이기');
 }
 
@@ -81,6 +165,7 @@ function install() {
     .filter((t) => ['checkInbox', 'resizeLargePhotos'].indexOf(t.getHandlerFunction()) !== -1)
     .forEach((t) => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('checkInbox').timeBased().everyMinutes(5).create();
+  console.log(moveReflected());
   console.log(resizeLargePhotos());
 }
 
