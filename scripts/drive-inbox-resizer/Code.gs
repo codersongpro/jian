@@ -89,8 +89,12 @@ function moveAll_() {
       const item = getItem_(id);
       if (!item) return skipped.push(`${id}(찾을 수 없음)`);
       if (!isInInbox_(item)) return skipped.push(`${id}(수신함 밖이거나 이미 옮김)`);
-      item.moveTo(done);
-      moved++;
+      try {
+        item.moveTo(done);
+        moved++;
+      } catch (e) {
+        skipped.push(`${id}(옮기기 실패: ${e.message})`); // 권한 문제 등. 한 줄 실패로 전체가 멈추지 않게
+      }
     });
     list.setDescription(`옮김 ${moved}개` + (skipped.length ? `, 건너뜀: ${skipped.join(', ')}` : ''));
     list.moveTo(done); // 처리한 목록은 기록으로 「반영 완료」에 보관
