@@ -2132,6 +2132,71 @@
         "photo_place": "충청북도 청주시",
         "photo_place_en": "Cheongju-si, Chungcheongbuk-do"
       }
+    },
+    {
+      "id": "jian-font",
+      "title": "지안체",
+      "title_en": "Jian Font",
+      "category": "공예·디자인",
+      "year": 2026,
+      "description": "손으로 쓴 영문 알파벳·한글 자모·숫자·문장부호를 바탕으로 만든 디지털 글꼴 「지안체」의 견본, 한글·영문 예시 문장과 손글씨 원본을 함께 실은 한 장.",
+      "description_en": "A specimen sheet for Jian Font, a digital typeface built from handwritten English letters, Hangul consonants and vowels, numbers and punctuation, with Korean and English sample sentences and the original handwriting.",
+      "content_file": "jian-font.md",
+      "is_public": true,
+      "featured_order": null,
+      "motion_enabled": true,
+      "youtube_id": null,
+      "thumbnail_url": "/works/thumbnails/jian-font.webp",
+      "pages": [
+        {
+          "url": "/works/jian-font/page-01.jpg",
+          "caption": "글꼴 견본: 한글·영문·숫자·자모와 손글씨 원본"
+        }
+      ],
+      "provenance": {
+        "category": "공예·디자인",
+        "date": "2026-12-18",
+        "date_basis": "견본 이미지에 적힌 날짜(2026.12.18)",
+        "creator_display": "Jian",
+        "evidence_level": "실제 파일 육안 확인",
+        "authorship_note": "보호자가 수신함에 올린 이미지(파일 이름: Jian-Original-2026-Specimen). 제목은 이미지에 적힌 글꼴 이름, 소개는 이미지 분석으로 작성"
+      }
+    },
+    {
+      "id": "santa-note",
+      "title": "산타 할아버지께 남긴 쪽지",
+      "title_en": "A Note for Santa",
+      "category": "체험·활동",
+      "year": 2026,
+      "description": "산타 할아버지의 글씨체를 보고 싶다는 쪽지를 영어와 한글로 화이트보드에 써서, 쿠키와 우유, 모루 트리, 썰매 탄 산타를 그린 삼각 카드와 함께 책상에 차려 둔 크리스마스이브 장면.",
+      "description_en": "A Christmas Eve desk set for Santa: a whiteboard note in English and Korean asking to see Santa's handwriting, with a cookie, milk, a pipe-cleaner tree and a triangle card drawn with Santa on his sleigh.",
+      "content_file": "santa-note.md",
+      "is_public": true,
+      "featured_order": null,
+      "motion_enabled": true,
+      "youtube_id": null,
+      "thumbnail_url": "/works/thumbnails/santa-note.webp",
+      "pages": [
+        {
+          "url": "/works/santa-note/page-01.jpg",
+          "caption": "화이트보드 쪽지"
+        },
+        {
+          "url": "/works/santa-note/page-02.jpg",
+          "caption": "쿠키·우유·트리와 함께 차린 책상"
+        }
+      ],
+      "provenance": {
+        "category": "체험·활동",
+        "date": "2026-12-24",
+        "date_basis": "사진 촬영일(EXIF). 실제 완성일과 다를 수 있음",
+        "creator_display": "Jian",
+        "evidence_level": "실제 파일 육안 확인",
+        "authorship_note": "보호자가 수신함에 올린 사진. 메모 없음, 제목·소개는 사진 분석으로 작성",
+        "photo_taken": "2026-12-24 21:46",
+        "photo_place": "충청북도 청주시",
+        "photo_place_en": "Cheongju-si, Chungcheongbuk-do"
+      }
     }
   ]
 }
